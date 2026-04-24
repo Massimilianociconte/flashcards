@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Piattaforma flashcard per ripassare domande V/F di neurofisiologia, con filtri per parziale, motivazioni e correzioni live."
+    />
+    <title>NeuroFlash | Flashcard neurofisiologia</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="NeuroFlash home">
+          <span class="brand-mark" aria-hidden="true">NF</span>
+          <span>
+            <strong>NeuroFlash</strong>
+            <small>Allenamento V/F di neurofisiologia</small>
+          </span>
+        </a>
+
+        <div class="topbar-actions" aria-label="Azioni principali">
+          <button class="ghost-button" id="shuffleButton" type="button" title="Mescola il mazzo">
+            <span aria-hidden="true">↻</span>
+            Mescola
+          </button>
+          <button class="ghost-button" id="exportButton" type="button" title="Esporta correzioni e progresso">
+            <span aria-hidden="true">⇩</span>
+            Esporta
+          </button>
+          <button class="ghost-button" id="importButton" type="button" title="Importa correzioni e progresso">
+            <span aria-hidden="true">⇧</span>
+            Importa
+          </button>
+          <input id="importFile" class="sr-only" type="file" accept="application/json" />
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="filter-panel" aria-label="Filtri">
+          <section class="panel-section">
+            <div class="section-kicker">Mazzo</div>
+            <div class="segmented" role="group" aria-label="Filtro parziale">
+              <button class="segment is-active" type="button" data-partial="Primo parziale">
+                <span class="dot dot-teal"></span>
+                Primo
+              </button>
+              <button class="segment" type="button" data-partial="Secondo parziale">
+                <span class="dot dot-coral"></span>
+                Secondo
+              </button>
+              <button class="segment" type="button" data-partial="Tutte">
+                <span class="dot dot-ink"></span>
+                Tutte
+              </button>
+            </div>
+          </section>
+
+          <section class="panel-section filter-grid">
+            <label class="field-label" for="topicFilter">Argomento</label>
+            <select id="topicFilter"></select>
+
+            <label class="field-label" for="statusFilter">Stato</label>
+            <select id="statusFilter">
+              <option value="all">Tutte le card</option>
+              <option value="new">Mai viste</option>
+              <option value="known">Conosciute</option>
+              <option value="later">Da rivedere</option>
+              <option value="unknown">Non conosciute</option>
+              <option value="edited">Corrette da me</option>
+            </select>
+
+            <label class="field-label" for="searchBox">Cerca</label>
+            <input id="searchBox" type="search" placeholder="Canali, Nernst, retina..." />
+          </section>
+
+          <section class="panel-section quick-stats" aria-label="Statistiche mazzo">
+            <div>
+              <span class="stat-value" id="visibleCount">0</span>
+              <span class="stat-label">nel filtro</span>
+            </div>
+            <div>
+              <span class="stat-value" id="knownCount">0</span>
+              <span class="stat-label">conosciute</span>
+            </div>
+            <div>
+              <span class="stat-value accent" id="reviewCount">0</span>
+              <span class="stat-label">da rivedere</span>
+            </div>
+          </section>
+
+          <figure class="study-art">
+            <img src="assets/study-notes.png" alt="Appunti illustrati di neurofisiologia con flashcard" />
+          </figure>
+
+          <button class="subtle-button reset-button" id="resetFiltersButton" type="button">
+            Reimposta filtri
+          </button>
+        </aside>
+
+        <section class="study-stage" aria-live="polite">
+          <div class="study-toolbar">
+            <div>
+              <p class="eyebrow" id="deckLabel">Primo parziale</p>
+              <h1 id="topicTitle">Flashcard</h1>
+            </div>
+            <div class="counter-pill" id="cardCounter">0 / 0</div>
+          </div>
+
+          <article class="flashcard" id="flashcard">
+            <div class="card-meta">
+              <span class="tag" id="partialTag">Primo parziale</span>
+              <span class="tag soft" id="sectionTag">Argomento</span>
+              <span class="edited-badge" id="editedBadge" hidden>Corretta</span>
+            </div>
+
+            <div class="question-block">
+              <p class="card-label">Domanda</p>
+              <h2 id="questionText"></h2>
+            </div>
+
+            <div class="answer-block" id="answerBlock" hidden>
+              <p class="card-label">Risposta</p>
+              <div class="answer-line">
+                <span class="answer-pill" id="answerPill"></span>
+                <span class="result-copy" id="resultCopy"></span>
+              </div>
+              <p class="reason-copy" id="reasonText"></p>
+            </div>
+          </article>
+
+          <div class="answer-actions" role="group" aria-label="Rispondi alla card">
+            <button class="answer-button true" type="button" data-answer="V">Vero</button>
+            <button class="answer-button mixed" type="button" data-answer="V/F">Dipende</button>
+            <button class="answer-button false" type="button" data-answer="F">Falso</button>
+          </div>
+
+          <div class="study-actions" aria-label="Azioni card">
+            <button class="icon-button" id="previousButton" type="button" title="Card precedente" aria-label="Card precedente">
+              ←
+            </button>
+            <button class="secondary-button" id="flipButton" type="button">Mostra risposta</button>
+            <div class="rating-actions" role="group" aria-label="Valuta la card">
+              <button class="mark-button unknown" type="button" data-status="unknown">Non la so</button>
+              <button class="mark-button later" type="button" data-status="later">Da rivedere</button>
+              <button class="mark-button known" type="button" data-status="known">La so</button>
+            </div>
+            <button class="icon-button" id="nextButton" type="button" title="Card successiva" aria-label="Card successiva">
+              →
+            </button>
+          </div>
+        </section>
+
+        <aside class="detail-panel" aria-label="Motivazione e correzione">
+          <section class="progress-panel">
+            <div class="progress-ring" id="progressRing" style="--progress: 0">
+              <span id="progressPercent">0%</span>
+            </div>
+            <div>
+              <p class="eyebrow">Sessione</p>
+              <h2 id="sessionTitle">Primo parziale</h2>
+              <p id="sessionCopy">Inizia rispondendo alla prima card.</p>
+            </div>
+          </section>
+
+          <section class="detail-card">
+            <div class="detail-header">
+              <div>
+                <p class="eyebrow">Motivazione</p>
+                <h2>Perché è così</h2>
+              </div>
+              <button class="mini-button" id="toggleReasonButton" type="button">Nascondi</button>
+            </div>
+            <p id="reasonPanelText"></p>
+          </section>
+
+          <section class="detail-card editor-card">
+            <div class="detail-header">
+              <div>
+                <p class="eyebrow">Correzione live</p>
+                <h2>Modifica questa card</h2>
+              </div>
+              <span class="save-state" id="saveState">Pronta</span>
+            </div>
+
+            <form id="editForm">
+              <label class="field-label" for="editQuestion">Domanda</label>
+              <textarea id="editQuestion" rows="4"></textarea>
+
+              <div class="form-row">
+                <div>
+                  <label class="field-label" for="editAnswer">Risposta</label>
+                  <select id="editAnswer">
+                    <option value="V">Vero</option>
+                    <option value="F">Falso</option>
+                    <option value="V/F">Dipende</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="editPartial">Parziale</label>
+                  <select id="editPartial">
+                    <option>Primo parziale</option>
+                    <option>Secondo parziale</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="field-label" for="editReason">Motivazione</label>
+              <textarea id="editReason" rows="5"></textarea>
+
+              <div class="editor-actions">
+                <button class="secondary-button" id="restoreCardButton" type="button">Ripristina</button>
+                <button class="primary-button" type="submit">Salva correzione</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="detail-card utility-card">
+            <button class="subtle-button" id="resetProgressButton" type="button">Azzera progresso</button>
+            <button class="subtle-button danger" id="resetEditsButton" type="button">Rimuovi correzioni</button>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <strong>Nessuna card nel filtro attuale.</strong>
+        <span>Allarga il filtro o torna a un parziale specifico.</span>
+      </div>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
